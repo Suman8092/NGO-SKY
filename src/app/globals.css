@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --paper: 248 250 253;
+  --paper: 250 249 246;
   --ink: 16 35 61;
   --forest: 0 79 151;
   --moss: 38 132 21;
   --ember: 242 140 0;
-  --mist: 229 239 250;
+  --mist: 237 241 242;
   --line: rgba(16, 35, 61, 0.14);
 }
 
@@ -96,7 +96,7 @@ body::before {
   }
 
   .section-space {
-    @apply py-12 md:py-14 lg:py-16;
+    @apply py-14 md:py-20 lg:py-24;
   }
 
   .eyebrow {
@@ -109,15 +109,16 @@ body::before {
   }
 
   .display-title {
-    @apply font-display text-4xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-[3.25rem];
+    @apply text-4xl font-normal leading-[1.12] tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem];
+    font-family: Georgia, "Times New Roman", serif;
   }
 
   .button-primary {
-    @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full bg-forest px-6 py-3 text-sm font-bold text-white shadow-none transition duration-300 hover:bg-[#00427d] focus-visible:outline-ember dark:text-[#071327];
+    @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-md bg-forest px-6 py-3 text-sm font-semibold text-white shadow-none transition duration-300 hover:bg-[#00427d] focus-visible:outline-ember dark:text-[#071327];
   }
 
   .button-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/15 bg-transparent px-6 py-3 text-sm font-bold text-ink transition duration-300 hover:-translate-y-0.5 hover:border-forest/40 hover:bg-paper;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-ink/20 bg-transparent px-6 py-3 text-sm font-semibold text-ink transition duration-300 hover:border-forest/40 hover:bg-paper;
   }
 
   .glass-card {
@@ -201,7 +202,7 @@ main section[aria-labelledby] {
 }
 @media (min-width: 1024px) {
   .section-space {
-    padding-block: clamp(2.75rem, 5.5vh, 4rem);
+    padding-block: clamp(4rem, 8vw, 7rem);
   }
 }
 
@@ -218,5 +219,22 @@ main section[aria-labelledby] {
 }
 
 @layer components {
-  .ngo-input { @apply min-h-11 rounded-md border border-ink/20 bg-paper px-3 py-2 text-sm font-normal text-ink focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest; }
+  .ngo-input {
+    @apply min-h-11 rounded-md border border-ink/20 bg-paper px-3 py-2 text-sm font-normal text-ink focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest;
+  }
+}
+
+.foundation-display {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.foundation-inner-hero {
+  background: rgb(var(--mist));
+}
+
+.foundation-inner-hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.1;
 }

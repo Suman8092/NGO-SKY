@@ -16,7 +16,7 @@ export function AppProviders({
   const content = (
     <ThemeProvider
       attribute="class"
-      defaultTheme="system"
+      defaultTheme="light"
       enableSystem
       disableTransitionOnChange
     >
