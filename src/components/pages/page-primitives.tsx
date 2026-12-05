@@ -100,17 +100,18 @@ export function PageHero({
   accent?: Accent;
   breadcrumbs?: Array<{ label: string; href?: string }>;
 }) {
-  const styles = accentStyles[accent];
-
   return (
-    <section className="relative isolate overflow-hidden border-b border-slate-200/70 bg-slate-50 pb-20 pt-32 dark:border-white/10 dark:bg-slate-950 sm:pb-28 sm:pt-36">
+    <section
+      data-accent={accent}
+      className="foundation-inner-hero relative isolate overflow-hidden border-b border-ink/15 pb-16 pt-32 sm:pb-24 sm:pt-40"
+    >
       <div
         aria-hidden="true"
-        className={`absolute inset-x-0 -top-52 -z-10 mx-auto h-[34rem] max-w-5xl rounded-full bg-gradient-to-b ${styles.glow} blur-3xl`}
+        className="absolute right-0 top-0 -z-10 h-full w-1/4 border-l border-ink/5"
       />
       <div
         aria-hidden="true"
-        className="absolute -right-24 top-24 -z-10 h-72 w-72 rounded-full border border-teal-500/10 bg-[radial-gradient(circle_at_center,rgba(20,184,166,0.12),transparent_65%)]"
+        className="absolute right-1/4 top-0 -z-10 h-full w-px bg-ink/5"
       />
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
@@ -118,11 +119,7 @@ export function PageHero({
           className={`grid gap-12 ${children ? "lg:grid-cols-[minmax(0,1.08fr)_minmax(21rem,.72fr)] lg:items-center" : "max-w-4xl"}`}
         >
           <div>
-            <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] ${styles.pill}`}
-            >
-              {eyebrow}
-            </span>
+            <span className="eyebrow">{eyebrow}</span>
             <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.045em] text-slate-950 dark:text-white sm:text-6xl lg:text-7xl">
               {title}
             </h1>
@@ -133,7 +130,7 @@ export function PageHero({
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 {primaryAction ? (
                   <Link
-                    className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-teal-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-teal-900/15 transition hover:-translate-y-0.5 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+                    className="button-primary group"
                     href={primaryAction.href}
                   >
                     {primaryAction.label}
@@ -145,7 +142,7 @@ export function PageHero({
                 ) : null}
                 {secondaryAction ? (
                   <Link
-                    className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 bg-white/70 px-6 py-3 text-sm font-bold text-slate-800 transition hover:-translate-y-0.5 hover:border-teal-500 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-teal-400 dark:hover:text-teal-200"
+                    className="button-secondary"
                     href={secondaryAction.href}
                   >
                     {secondaryAction.label}
@@ -188,7 +185,7 @@ export function SectionHeading({
         </p>
       ) : null}
       <h2
-        className={`mt-3 text-balance text-3xl font-semibold tracking-[-0.035em] sm:text-4xl ${tone === "inverse" ? "text-white" : "text-slate-950 dark:text-white"}`}
+        className={`foundation-display mt-3 text-balance text-3xl tracking-[-0.035em] sm:text-4xl ${tone === "inverse" ? "text-white" : "text-slate-950 dark:text-white"}`}
       >
         {title}
       </h2>

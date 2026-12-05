@@ -29,7 +29,11 @@ const navigation = [
       ["Impact & evidence", "/impact", "What changed, and how we know"],
       ["Stories", "/stories", "Voices from the field"],
       ["News & activities", "/community/news", "Published foundation updates"],
-      ["Management body", "/community/team", "Meet the published management team"],
+      [
+        "Management body",
+        "/community/team",
+        "Meet the published management team",
+      ],
     ],
   },
   {
@@ -48,8 +52,16 @@ const navigation = [
     links: [
       ["Volunteer", "/volunteer", "Give time and expertise"],
       ["Membership", "/membership", "Apply for a published designation"],
-      ["Internships", "/community/internships", "Explore open internship programs"],
-      ["Complaints & suggestions", "/complaints", "Submit and follow a private case"],
+      [
+        "Internships",
+        "/community/internships",
+        "Explore open internship programs",
+      ],
+      [
+        "Complaints & suggestions",
+        "/complaints",
+        "Submit and follow a private case",
+      ],
       ["Campaigns", "/campaigns", "Fund urgent, specific work"],
       ["Events", "/events", "Meet, learn, participate"],
       ["Partner", "/contact?subject=partnerships", "Build with us"],
@@ -96,8 +108,8 @@ export function SiteHeader({
         className={cn(
           "fixed inset-x-0 top-0 z-50 border-b transition-all duration-500",
           scrolled || openMenu || mobileOpen
-            ? "border-ink/[0.07] bg-paper/90 py-2.5 shadow-[0_12px_40px_-15px_rgba(9,50,42,0.08)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#061528]/90"
-            : "border-ink/10 bg-paper/95 py-3.5 backdrop-blur-xl",
+            ? "border-ink/10 bg-paper py-2 shadow-sm"
+            : "border-ink/10 bg-paper py-3",
         )}
       >
         <div className="page-shell flex min-h-16 items-center justify-between gap-3 sm:min-h-20 sm:gap-5">
@@ -150,7 +162,7 @@ export function SiteHeader({
                           transition={{ duration: 0.2 }}
                           className="absolute left-1/2 top-full w-[390px] -translate-x-1/2 pt-4"
                         >
-                          <div className="rounded-[2rem] border border-ink/[0.08] bg-white/95 p-3.5 shadow-2xl backdrop-blur-2xl dark:border-white/10 dark:bg-[#07182c]/95">
+                          <div className="rounded-lg border border-ink/10 bg-paper p-3.5 shadow-xl">
                             {item.links.map(([label, href, description]) => (
                               <Link
                                 key={label}

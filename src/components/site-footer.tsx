@@ -58,14 +58,8 @@ export function SiteFooter() {
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#051326] text-[#edf5ef]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 -top-32 size-[36rem] rounded-full bg-forest/20 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-32 bottom-0 size-[28rem] rounded-full bg-ember/10 blur-[120px]"
-      />
+      <div aria-hidden="true" className="hidden" />
+      <div aria-hidden="true" className="hidden" />
       <div className="page-shell relative py-16 md:py-24">
         {newsletterAvailable ? (
           <div className="grid gap-12 border-b border-white/10 pb-16 lg:grid-cols-[1.2fr_1fr] lg:gap-24">
@@ -73,7 +67,7 @@ export function SiteFooter() {
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#91c4ff]">
                 Website updates
               </p>
-              <h2 className="mt-5 max-w-xl font-display text-4xl font-semibold leading-tight tracking-[-0.045em] md:text-5xl">
+              <h2 className="foundation-display mt-5 max-w-xl text-4xl leading-tight tracking-[-0.035em] md:text-5xl">
                 Receive new programme and organisation updates.
               </h2>
             </div>

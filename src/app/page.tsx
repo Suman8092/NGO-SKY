@@ -243,18 +243,17 @@ export default function HomePage() {
               Trusted Field Collaborators & Institutional Partners
             </span>
             <span className="hidden items-center gap-1.5 text-[0.65rem] font-semibold tracking-wider text-forest/70 sm:inline-flex">
-              <span className="size-1.5 rounded-full bg-forest animate-pulse" />
+              <span className="size-1.5 animate-pulse rounded-full bg-forest" />
               Verified Deployments
             </span>
           </div>
-          <div className="mask-fade-x mx-auto max-w-[1440px] overflow-hidden">
-            <div className="flex w-max animate-marquee items-center gap-16 px-7 motion-reduce:animate-none sm:gap-24">
-              {[...partners, ...partners].map((partner, index) => (
+          <div className="page-shell">
+            <div className="grid grid-cols-2 gap-y-5 border-t border-ink/10 py-5 sm:grid-cols-3 lg:grid-cols-6">
+              {partners.map((partner, index) => (
                 <span
                   key={`${partner}-${index}`}
-                  className="group flex items-center gap-3 whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-[0.15em] text-ink/35 transition hover:text-forest dark:hover:text-[#91c4ff]"
+                  className="flex items-center justify-center border-r border-ink/10 px-2 text-center font-display text-xs font-semibold tracking-tight text-ink/65 sm:text-sm"
                 >
-                  <span className="size-1 rounded-full bg-ink/20 group-hover:bg-forest transition" />
                   {partner}
                 </span>
               ))}
@@ -266,10 +265,7 @@ export default function HomePage() {
           className="section-space relative overflow-hidden"
           aria-labelledby="belief-title"
         >
-          <div
-            aria-hidden="true"
-            className="absolute -left-44 top-16 size-[30rem] rounded-full bg-moss/10 blur-[110px]"
-          />
+          <div aria-hidden="true" className="hidden" />
           <div className="page-shell relative grid gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-12">
             <Reveal>
               <div className="relative mx-auto max-w-[580px] lg:mx-0">
@@ -321,9 +317,9 @@ export default function HomePage() {
               </Reveal>
               <Reveal delay={0.14}>
                 <p className="prose-premium mt-7 max-w-2xl">
-                  Skymeredian does not arrive with a ready-made solution. We listen,
-                  fund local leadership, connect specialists when asked, and
-                  stay long enough for progress to belong to the community.
+                  Skymeredian does not arrive with a ready-made solution. We
+                  listen, fund local leadership, connect specialists when asked,
+                  and stay long enough for progress to belong to the community.
                 </p>
               </Reveal>
               <Reveal delay={0.2}>
@@ -407,11 +403,15 @@ export default function HomePage() {
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-ink/15 py-6 lg:grid-cols-3">
               {stats.map((stat) => (
                 <div key={stat.label} className="py-2">
-                  <dt className="text-sm font-medium text-ink/65">{stat.label}</dt>
+                  <dt className="text-sm font-medium text-ink/65">
+                    {stat.label}
+                  </dt>
                   <dd className="mt-2 font-display text-4xl font-semibold tracking-tight text-forest lg:text-5xl">
                     <Counter value={stat.value} suffix={stat.suffix} />
                   </dd>
-                  <p className="mt-2 text-xs leading-5 text-ink/55">{stat.detail}</p>
+                  <p className="mt-2 text-xs leading-5 text-ink/55">
+                    {stat.detail}
+                  </p>
                 </div>
               ))}
             </dl>
@@ -504,7 +504,7 @@ export default function HomePage() {
                       </div>
                       <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/[0.06] dark:bg-white/[0.08]">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-forest via-moss to-ember"
+                          className="h-full rounded-full bg-forest"
                           style={{ width: `${campaign.progress}%` }}
                         />
                       </div>
@@ -696,11 +696,11 @@ export default function HomePage() {
             <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-[#f5d089] via-[#ecb95e] to-[#e0a13d] p-8 text-[#0a1c31] shadow-lift sm:p-12 md:p-16">
               <div
                 aria-hidden="true"
-                className="absolute -right-24 -top-32 size-[32rem] rounded-full border-[70px] border-white/25 blur-sm pointer-events-none"
+                className="pointer-events-none absolute -right-24 -top-32 size-[32rem] rounded-full border-[70px] border-white/25 blur-sm"
               />
               <div
                 aria-hidden="true"
-                className="absolute -bottom-28 left-1/3 size-64 rounded-full bg-white/20 blur-2xl pointer-events-none"
+                className="pointer-events-none absolute -bottom-28 left-1/3 size-64 rounded-full bg-white/20 blur-2xl"
               />
               <div className="relative grid items-end gap-10 lg:grid-cols-[1fr_auto]">
                 <div className="max-w-3xl">
@@ -723,13 +723,13 @@ export default function HomePage() {
                 <div className="flex flex-col gap-3.5 sm:flex-row lg:flex-col">
                   <Link
                     href="/volunteer"
-                    className="inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-[#0a1c31] px-8 py-3.5 text-sm font-extrabold text-white shadow-xl transition duration-300 hover:-translate-y-0.5 hover:bg-[#122e47]"
+                    className="min-h-13 inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0a1c31] px-8 py-3.5 text-sm font-extrabold text-white shadow-xl transition duration-300 hover:-translate-y-0.5 hover:bg-[#122e47]"
                   >
                     Find your role <ArrowRight className="size-4" />
                   </Link>
                   <Link
                     href="/contact?subject=volunteering"
-                    className="inline-flex min-h-13 items-center justify-center rounded-full border border-[#0a1c31]/25 bg-white/20 px-8 py-3.5 text-sm font-bold text-[#0a1c31] backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/35"
+                    className="min-h-13 inline-flex items-center justify-center rounded-full border border-[#0a1c31]/25 bg-white/20 px-8 py-3.5 text-sm font-bold text-[#0a1c31] backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/35"
                   >
                     Offer a skill
                   </Link>
@@ -786,7 +786,7 @@ export default function HomePage() {
                     </div>
                     <div className="flex items-center justify-end">
                       <span className="grid size-12 place-items-center rounded-full border border-ink/15 bg-paper/60 text-ink transition duration-300 group-hover:border-forest group-hover:bg-forest group-hover:text-white dark:border-white/15 dark:bg-white/5">
-                        <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                       </span>
                     </div>
                   </Link>
@@ -1007,10 +1007,7 @@ function ProductionHomePage({
                   ],
                 ] as const
               ).map(([Icon, title, description]) => (
-                <article
-                  key={title}
-                  className="border-t border-ink/15 py-6"
-                >
+                <article key={title} className="border-t border-ink/15 py-6">
                   <Icon className="size-6 text-forest" aria-hidden="true" />
                   <h3 className="mt-6 font-display text-xl font-bold">
                     {title}
