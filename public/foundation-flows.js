@@ -371,3 +371,226 @@ html[data-sky-embed] main fieldset:nth-child(2) legend{font-size:13px}
   if (document.readyState === 'complete') schedule();
   else window.addEventListener('load',schedule,{once:true});
 })();
+
+;(() => {
+  if (document.getElementById('sky-public-layout')) return;
+  const style = document.createElement('style');
+  style.id = 'sky-public-layout';
+  style.textContent = `
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap');
+body,body :is(h1,h2,h3,h4,h5,p,a,button,input,select,textarea,legend,label,.font-display,.font-sans,.sky-purpose){font-family:Onest,Arial,sans-serif!important}
+body{font-weight:400;-webkit-font-smoothing:antialiased}
+body header nav :is(button,a),body .sky-strip{font-weight:500}
+body main :is(h1,h2,h3){text-wrap:balance;letter-spacing:-.032em;line-height:1.08}
+body main h2{font-weight:500}
+body main section .page-shell h2,body main section .max-w-7xl h2.text-balance{font-size:clamp(34px,3.8vw,56px);font-weight:500;letter-spacing:-.035em}
+body main article :is(h2,h3),body main .sky-card :is(h2,h3){font-size:clamp(22px,2vw,30px)!important;font-weight:600;line-height:1.15}
+body main:not(:has(>#impact))>section:first-child h1{font-weight:600;font-size:clamp(38px,4.35vw,70px);line-height:1.07;letter-spacing:-.045em}
+body main:not(:has(>#impact))>section:first-child h1+p{font-size:18px;line-height:1.55;max-width:54ch}
+body main .section-space{padding-block:clamp(48px,5.4vw,84px)}
+body main:has(>#impact)>section:first-child h1{font-size:clamp(54px,7vw,111px);font-weight:700;letter-spacing:-.052em;line-height:1.02}
+body main:has(>#impact)>section:first-child p{font-size:clamp(17px,1.5vw,22px);line-height:1.5;max-width:700px}
+body main:has(>#impact)>section:first-child .page-shell{min-height:clamp(630px,95svh,870px);padding-block:182px 72px}
+body main:has(>#impact)>section:first-child .border-l-2{font-size:16px;text-transform:none;font-weight:500;letter-spacing:0}
+body main:has(>#impact)>section:nth-child(3) .page-shell>div:last-child>div:nth-child(4),
+body main:has(>#impact)>section:nth-child(4) .page-shell>p,
+body main:has(>#impact)>section:nth-child(6) .max-w-4xl p:not(:first-child),
+body main:has(>#impact)>section:nth-child(13).border-t,
+body main:has(>#impact)>section:nth-child(8) p:has(svg),
+body main:has(>#impact)>section:nth-child(7) a>span:last-child:has(svg){display:none}
+body main:has(>#impact)>section:nth-child(6) .max-w-4xl{margin:auto;text-align:center}
+body main:has(>#impact)>section:nth-child(7){padding-block:48px}
+body main:has(>#impact)>section:nth-child(7) .page-shell>div:last-child{isolation:isolate;touch-action:pan-y}
+body main:has(>#impact)>section:nth-child(7) canvas{touch-action:pan-y!important}
+.sky-earth{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;background:#071b2e radial-gradient(ellipse,#17456855,transparent 68%)}
+.sky-earth[hidden]{display:none}
+.sky-earth svg{width:100%;height:100%;max-height:530px;overflow:visible}
+.sky-earth .land{background:#0b3655 url('/textures/earth-day.jpg') 70% 41% / 225% auto;border-radius:50%;width:min(90%,460px);aspect-ratio:1;position:absolute;box-shadow:inset -30px -35px 70px #02152d,inset 10px 0 18px #9acbff77,0 0 22px #559fff33}
+.sky-earth .land canvas{width:100%;height:100%;border-radius:50%}
+.sky-earth svg{position:relative}
+.sky-earth .sphere{position:relative;width:min(100%,630px);aspect-ratio:640/520;display:grid;place-items:center}
+.sky-earth .sphere .land{width:72%}
+.sky-giving{background:#f2f7f5;color:#092436;padding-block:clamp(50px,6vw,92px);scroll-margin-top:115px}
+.sky-giving .give-inner{display:grid;grid-template-columns:minmax(0,0.88fr) minmax(0,1.12fr);gap:clamp(32px,6vw,90px);align-items:start;max-width:1270px;width:90%;margin:auto}
+.sky-giving .give-info{padding-top:20px}
+.sky-giving h2{font-size:clamp(38px,4.5vw,66px);font-weight:500;line-height:1.03;margin:16px 0}
+.sky-giving .give-info>p{font-size:18px;line-height:1.5;max-width:44ch}
+.sky-giving .give-info small{font-size:13px;font-weight:700;text-transform:uppercase;color:#075e58;letter-spacing:.15em}
+.sky-qr{border-top:1px solid #bcd4ce;padding-top:28px;margin-top:32px;display:flex;gap:24px;align-items:center}
+.sky-qr img{width:185px;height:185px;border-radius:12px;image-rendering:pixelated}
+.sky-qr h3{font-size:25px;font-weight:600}
+.sky-qr p{font-size:15px;line-height:1.5;margin:10px 0}
+.sky-qr a,.give-out{color:#075e58;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.sky-giving .give-form{padding:10px;border-radius:22px;background:white;min-width:0;box-shadow:0 10px 40px #0e35310b}
+.sky-giving iframe{width:100%;display:block;height:950px;border:none;border-radius:16px;background:white}
+.give-out{display:block;text-align:center;margin:8px 0 14px;font-size:14px}
+body .sky-card{border-radius:16px!important}
+body .sky-card p,body main article p{line-height:1.55}
+body .sky-program{gap:0}
+body .sky-program .sky-give{margin-bottom:24px}
+body main:has(>#impact)>section:nth-child(9):has(.sky-giving){padding:0!important;background:transparent}
+body main:has(>#impact)>section:nth-child(9):has(.sky-giving)>:not(.sky-giving){display:none!important}
+body main :is(input,button,a){scroll-margin-top:140px}
+@media(min-width:1024px){body main .page-shell,body header .page-shell,body footer .page-shell{width:89%;max-width:1420px;margin-inline:auto;padding-inline:0}}
+@media(max-width:900px){.sky-giving .give-inner{grid-template-columns:1fr;gap:28px;max-width:620px}.sky-giving .give-info{padding-top:0}.sky-qr{justify-content:center}.sky-giving .give-form{padding:2px}.sky-giving iframe{height:1040px}}
+@media(max-width:640px){body main:has(>#impact)>section:first-child h1{font-size:clamp(40px,10.2vw,62px)}body main:has(>#impact)>section:first-child .page-shell{padding:145px 16px 48px;min-height:610px}.sky-qr{flex-direction:column;text-align:center;gap:16px}.sky-giving .give-info{text-align:center}.sky-earth .sphere{width:100%}body main:has(>#impact)>section:nth-child(7) .page-shell>div:last-child{height:auto;min-height:280px;aspect-ratio:640/520}body main:has(>#impact)>section:nth-child(7){padding-block:42px}body main:has(>#impact)>section:nth-child(7) .page-shell>div:last-child>div:first-child{max-height:340px}}
+@media(prefers-reduced-motion:no-preference){html:not(.lenis){scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){html,body{scroll-behavior:auto!important}}
+
+`;
+  document.head.append(style);
+  const locations = [
+    ['Delhi',28.61,77.21,180,120], ['Lucknow',26.85,80.95,365,84],
+    ['Patna',25.59,85.14,508,137], ['Jaipur',26.91,75.79,132,188],
+    ['Mumbai',19.08,72.88,126,264], ['Kolkata',22.57,88.36,529,210],
+    ['Hyderabad',17.39,78.49,516,292], ['Bengaluru',12.97,77.59,171,354],
+    ['Chennai',13.08,80.27,466,369]
+  ];
+  function earth(canvas) {
+    const image = new Image();
+    image.onload = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx || !canvas.isConnected) return;
+      const map = document.createElement('canvas');
+      map.width = 1536;
+      map.height = 768;
+      const source = map.getContext('2d');
+      if (!source) return;
+      source.drawImage(image,0,0,1536,768);
+      const texture = source.getImageData(0,0,1536,768).data;
+      const size = canvas.width;
+      const pixels = ctx.createImageData(size,size);
+      const tilt = 17*Math.PI/180;
+      const sin = Math.sin(tilt), cos = Math.cos(tilt);
+      for (let y=0;y<size;y++) {
+        const north = 1-2*(y+.5)/size;
+        for (let x=0;x<size;x++) {
+          const east = 2*(x+.5)/size-1;
+          const depth = 1-east*east-north*north;
+          if (depth<0) continue;
+          const z = Math.sqrt(depth);
+          const lat = Math.asin(north*cos+z*sin);
+          const lon = Math.atan2(east,z*cos-north*sin);
+          const u = Math.floor((.5+76/360+lon/(2*Math.PI)+1)*1536)%1536;
+          const v = Math.min(767,Math.floor((.5-lat/Math.PI)*768));
+          const from = (v*1536+u)*4, to = (y*size+x)*4;
+          const light = .32+.75*z+.22*north-.18*east;
+          const rim = Math.pow(1-z,3);
+          for(let c=0;c<3;c++) pixels.data[to+c]=texture[from+c]*light+rim*(80+c*65);
+          pixels.data[to+3]=255;
+        }
+      }
+      ctx.putImageData(pixels,0,0);
+    };
+    image.src='/textures/earth-day.jpg';
+  }
+  function mapFallback(section) {
+    const host = section?.querySelector('.page-shell>div:last-child');
+    if (!host || host.querySelector('.sky-earth')) return;
+    const fallback = document.createElement('div');
+    fallback.className='sky-earth';
+    fallback.setAttribute('role','img');
+    fallback.setAttribute('aria-label','India on the globe. '+locations.map(city=>city[0]).join(', '));
+    let pins='';
+    for(const [name,lat,lon,lx,ly] of locations) {
+      const rad=Math.PI/180, phi=lat*rad, lambda=(lon-76)*rad;
+      const x=320+230*Math.cos(phi)*Math.sin(lambda);
+      const y=260-230*(Math.sin(phi)*Math.cos(17*rad)-Math.cos(phi)*Math.sin(17*rad)*Math.cos(lambda));
+      const width=name.length*10+34;
+      pins+='<path stroke="#ffd080" stroke-width="1.5" fill="none" d="M'+x+' '+y+' L'+lx+' '+ly+'"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffcb70" stroke="#0a2034" stroke-width="1.5"/><g transform="translate('+lx+' '+ly+')"><rect x="'+(-width/2)+'" y="-18" rx="18" width="'+width+'" height="36" fill="#071a2f" stroke="#b6c9d6"/><text fill="white" font-size="19" font-weight="600" text-anchor="middle" y="6">'+name+'</text></g>';
+    }
+    fallback.innerHTML='<div class="sphere"><div class="land"><canvas width="600" height="600"></canvas></div><svg viewBox="0 0 640 520" aria-hidden="true">'+pins+'</svg></div>';
+    host.append(fallback);
+    earth(fallback.querySelector('canvas'));
+    const original = host.querySelector('canvas[data-engine]');
+    if (!original) return;
+    let failed = false;
+    function check() {
+      const ready = original.width>300 && original.height>150 && [...host.querySelectorAll('[title]')].some(label=>label.style.visibility==='visible');
+      fallback.hidden = ready && !failed;
+    }
+    original.addEventListener('webglcontextlost',()=>{failed=true;check()});
+    original.addEventListener('webglcontextrestored',()=>{failed=false;check()});
+    check();
+    const timer = setInterval(()=>{
+      if(!fallback.isConnected){clearInterval(timer);return;}
+      check();
+    },1500);
+  }
+  function inlineGift(section) {
+    if(!section || section.querySelector('.sky-giving')) return;
+    const area = document.createElement('div');
+    area.id='give';
+    area.className='sky-giving';
+    area.innerHTML='<div class="give-inner"><div class="give-info"><small>Support our work</small><h2>Make a donation</h2><p>Give once in Indian rupees. Use the form for a payment acknowledgement, or scan the QR code to pay on Razorpay.</p><div class="sky-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACUklEQVR42u2bPYrsMBCEv34STCjDHEi+2fKOtDewjzIHGJDDAZvaQJJnNthgkwUNrcAGuaIq+qdasonfrPUfv1uOd7zjHe94xzv+J7y1FYEtYvO5N2/92+x8jovPkqQCrNNhsJlpIQgIkiQ5n0PiY3tvE+RPMACBsKzDxAYGYXc+3wUfZGYR/Z+CWlZ2fkaP3+dKBQEY6YjO55vgk6QFIN/MbOYw8u1S9yTtzufQ+NXMzKaWn2G71IbKZo7aPjufA+fnb0PKw9oj7bXTcj7HxVPNTy4tdLWkMxen7plOk6TF+RxR3+Z1015rrVSa9a3CZ0nVIru+A+ubS1DXt6vaNJfH79D61g45SfXRArZlai2nyK7vkP2Vke5onWNVVKuFXet0781Vb6edz2HjtwVsNbxLaj3XS6b2+jty/BL2NoQu191yOWIdQpMEq4Vdzue4+gKHNa+bdmC7yvLSv9WTBudzXP9bHW4Jek4qtaTWeGlx/zt6/Ka7QXqY4IgiFSyXdr5guVxp4ex8Dqlv/ryIde5TZzC0WpCR7t9GmM7nsHj70MOgTzrsowC55uyHny8MXX+f93PyWXCfk+hzSOn1d8z83JJvElbPB1PB8u1Sm2hbJ+dzdP8LQJ1axbaTHgbbdcfvX42OP/OzzYTTFdHscNbD78eOjd/OG85bv6uxTkGsZgZbdD7H9r/PlQpGKrJ8izt5Abz+vpG+HFFwxF5/m7buf9/AHwW1WWTh5RKHn/8Or2/vn/v5fgnq82e9/KTi+o6GN/+/2/GOd7zjHe/4P8d/AUewt3njF9unAAAAAElFTkSuQmCC" alt="Skymeredian Foundation Razorpay.me QR code" width="185" height="185"><div><h3>Scan to donate</h3><p>Open your phone camera and enter the amount on Razorpay.</p><a href="https://razorpay.me/@skymeredianfoundation" target="_blank" rel="noopener noreferrer">Open Razorpay.me ↗</a></div></div><p style="margin-top:22px;font-size:14px">Domestic donations only. No 80G tax benefit. Keep your payment ID for QR donations.</p></div><div class="give-form"><a href="/donate#scan-to-donate" class="give-out">Open the full donation page →</a></div></div>';
+    const frame=document.createElement('iframe');
+    frame.title='Skymeredian Foundation donation form';
+    frame.allow='payment';
+    frame.loading='lazy';
+    frame.src='/donate?panel=1&view=compact&source=home';
+    frame.addEventListener('load',()=>{
+      try {
+        const doc=frame.contentDocument;
+        if (!doc || doc.location.origin!==location.origin) return;
+        if (doc.location.pathname!=='/donate') {
+          if (/^\/(payment|donat)/.test(doc.location.pathname)) window.location.assign(doc.location.href);
+          return;
+        }
+        const css=doc.createElement('style');
+        css.textContent='header,footer,main>section:first-child,main aside,main section:nth-child(3),main form>fieldset:first-child{display:none!important}main section:has(form){padding:0!important;display:block}main section:has(form)>div{padding:20px!important}body,html{background:white!important}';
+        doc.head.append(css);
+        const main=doc.querySelector('main');
+        if(!main) return;
+        const fit=()=>{const height=Math.ceil(main.getBoundingClientRect().height);if(height>250)frame.style.height=(height+12)+'px'};
+        new ResizeObserver(fit).observe(main);
+        fit();
+      } catch { /* The payment provider handles external pages. */ }
+    });
+    area.querySelector('.give-form').prepend(frame);
+    section.append(area);
+    if(location.hash==='#give') requestAnimationFrame(()=>area.scrollIntoView());
+  }
+  const edits = new Map([
+    ['People closest to the problem are closest to the answer.','Led by local communities'],
+    ['Every number should lead back to a person.','Our impact'],
+    ['Three urgent ideas, ready to move.','Choose a cause'],
+    ['A good life is not a single-issue project.','Our programmes'],
+    ['Rooted locally. Learning openly.','Where we work'],
+    ['Your time can become someone else’s turning point.','Volunteer with us'],
+    ['Before you give.','Donation FAQs'],
+    ['A good conversation can be the start of meaningful change.','Contact us'],
+    ['Choose the change you want to move forward.','Our campaigns'],
+    ['Whole-person support. Community-wide change.','Our programmes'],
+    ['Come closer to the change.','Events'],
+    ['Every number should answer a human question.','Our impact'],
+    ['Change has a voice. We are here to listen.','Community stories'],
+    ['Hope becomes powerful when it is shared.','About the foundation']
+  ]);
+  function apply() {
+    const main=document.querySelector('main');
+    if(!main || /^\/(admin|dashboard|sign-in|sign-up)/.test(location.pathname))return;
+    for(const heading of main.querySelectorAll('h1,h2')) {
+      const value=edits.get(heading.textContent.trim());
+      if(value) heading.textContent=value;
+    }
+    if(location.pathname!=='/' || !main.querySelector('#impact')) return;
+    const map=main.querySelector(':scope>section:nth-child(7)');
+    mapFallback(map);
+    const intro=map?.querySelector('h2 + p');
+    if(intro && intro.textContent.includes('Nine field')) intro.textContent='Explore our work in education, livelihoods, water and community health.';
+    inlineGift(main.querySelector(':scope>section:nth-child(9)'));
+    const hero=main.querySelector('h1 + p');
+    if(hero && hero.textContent.length>90) hero.textContent='Support clean water, education and livelihoods in communities across India.';
+  }
+  let pending=false;
+  function schedule(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(()=>{pending=false;apply()});
+  }
+  new MutationObserver(records=>{
+    if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1 && (n.matches('main,section,canvas') || n.querySelector('main,section,canvas')))))schedule();
+  }).observe(document.documentElement,{subtree:true,childList:true});
+  if(document.readyState==='complete')schedule();
+  else window.addEventListener('load',schedule,{once:true});
+})();
