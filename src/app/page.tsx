@@ -107,9 +107,7 @@ const campaigns = [
     image: "/images/campaign-water.png",
     alt: "Families gather at a new solar-powered community water station",
     category: "Water & health",
-    raised: "₹36.4L",
-    goal: "₹48L",
-    progress: 76,
+    goal: "₹4,80,000",
     days: 18,
   },
   {
@@ -119,9 +117,7 @@ const campaigns = [
     image: "/images/campaign-learning.png",
     alt: "Teacher and children build a small solar science project",
     category: "Education",
-    raised: "₹22.8L",
-    goal: "₹32L",
-    progress: 71,
+    goal: "₹3,20,000",
     days: 31,
   },
   {
@@ -131,9 +127,7 @@ const campaigns = [
     image: "/images/campaign-farming.png",
     alt: "Women farmers inspect seedlings at a regenerative farming cooperative",
     category: "Livelihoods",
-    raised: "₹18.2L",
-    goal: "₹30L",
-    progress: 61,
+    goal: "₹3,00,000",
     days: 44,
   },
 ];
@@ -492,21 +486,12 @@ export default function HomePage() {
                       <div className="flex items-end justify-between border-t border-ink/[0.06] pt-4 dark:border-white/[0.06]">
                         <p>
                           <strong className="font-display text-2xl font-bold text-ink">
-                            {campaign.raised}
+                            {campaign.goal}
                           </strong>
                           <span className="ml-1 text-xs text-ink/45">
-                            raised of {campaign.goal}
+                            Campaign goal
                           </span>
                         </p>
-                        <span className="rounded-full bg-forest/10 px-2.5 py-1 text-xs font-extrabold text-forest dark:bg-forest/20 dark:text-[#91c4ff]">
-                          {campaign.progress}%
-                        </span>
-                      </div>
-                      <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/[0.06] dark:bg-white/[0.08]">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-forest via-moss to-ember"
-                          style={{ width: `${campaign.progress}%` }}
-                        />
                       </div>
                       <div className="mt-4 flex items-center justify-between text-xs">
                         <span className="font-medium text-ink/50">
