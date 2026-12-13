@@ -106,7 +106,7 @@ export function sendContactAcknowledgements(
             to: admin,
             subject: `Website enquiry: ${input.subject}`,
             key: `contact-admin-${submissionId}`,
-            html: `<p><strong>From:</strong> ${escapeHtml(input.name)} (${escapeHtml(input.email)})</p><p><strong>Subject:</strong> ${escapeHtml(input.subject)}</p><p>${escapeHtml(input.message).replace(/\n/g, "<br>")}</p>`,
+            html: `<p><strong>From:</strong> ${escapeHtml(input.name)} (${escapeHtml(input.email)})</p>${input.phone ? `<p><strong>Phone:</strong> ${escapeHtml(input.phone)}</p>` : ""}<p><strong>Subject:</strong> ${escapeHtml(input.subject)}</p><p>${escapeHtml(input.message).replace(/\n/g, "<br>")}</p>`,
           },
         ]
       : []),
