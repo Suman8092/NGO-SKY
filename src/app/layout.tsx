@@ -98,6 +98,7 @@ export default function RootLayout({
           <CustomCursor />
           {children}
         </AppProviders>
+        <Script src="/foundation-flows.js" strategy="afterInteractive" />
         <Script
           id="skymeredian-organization-schema"
           type="application/ld+json"
