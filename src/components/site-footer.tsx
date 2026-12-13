@@ -9,6 +9,15 @@ import {
   isNewsletterWorkflowEnabled,
 } from "@/lib/server/env";
 
+const socialLinks = [
+  ["YouTube","https://youtube.com/@skymeredianfoundation?si=QibPjo18PyieTLJW"],
+  ["WhatsApp","https://whatsapp.com/channel/0029VbCQcdzGE56lIAybus3b"],
+  ["LinkedIn","https://www.linkedin.com/company/skymeredianfoundation/"],
+  ["X","https://x.com/Skymeredianf"],
+  ["Facebook","https://www.facebook.com/share/1Dsn2RBbeC/"],
+  ["Instagram","https://www.instagram.com/skymeredianfoundation?jplx=MXQ4NTc0YXg0ZWR1bA=="],
+] as const;
+
 const columns = [
   {
     title: "Explore",
@@ -113,6 +122,13 @@ export function SiteFooter() {
                 ? "Use the managed contact form for programme, partnership, volunteering, or accessibility questions."
                 : "Public forms report their availability before collecting any personal details."}
             </p>
+            <nav aria-label="Social media" className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/80">
+              {socialLinks.map(([label, href]) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="py-2 hover:underline">
+                  {label}
+                </a>
+              ))}
+            </nav>
           </div>
           {visibleColumns.map((column) => (
             <div key={column.title}>
