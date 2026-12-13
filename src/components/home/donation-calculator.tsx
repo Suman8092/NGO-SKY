@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 
 import {
@@ -26,6 +25,7 @@ export function DonationCalculator({
 }) {
   const [amount, setAmount] = useState(1200);
   const provider = paymentReadiness.oneTimeProvider;
+  const validAmount = Number.isInteger(amount) && amount >= 100 && amount <= 1_000_000;
   const currentImpact = impactTiers[amount] ?? "Directly fuels verified community programs across health, water, and education.";
 
   return (
@@ -124,26 +124,23 @@ export function DonationCalculator({
           >
             <span className="size-1.5 rounded-full bg-[#91c4ff] shrink-0" />
             <span>
-              {provider
-                ? `Verified live gateway: ${paymentProviderLabel(provider)} with encrypted TLS.`
-                : "Online checkout is not active; no payment can be submitted."}
+              {validAmount
+                ? provider ? `One-time donation via ${paymentProviderLabel(provider)}` : "Continue to check payment availability."
+                : "Enter a whole amount between ₹100 and ₹10,00,000."}
             </span>
           </motion.div>
-          <Link
-            href={
-              provider
-                ? `/donate?amount=${amount}`
-                : "/contact?subject=donation-support"
-            }
+          <a
+            href={validAmount ? `/donate?amount=${amount}` : undefined}
+            aria-disabled={!validAmount}
             className="group mt-6 flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#ffb347] to-[#ff9f1c] px-6 text-sm font-extrabold text-[#091a2e] shadow-[0_12px_36px_rgba(243,189,103,0.3)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_45px_rgba(243,189,103,0.45)]"
           >
-            {provider
+            {validAmount
               ? `Proceed with ₹${amount.toLocaleString("en-IN")}`
-              : "Check contact availability"}{" "}
+              : "Enter a valid amount"}{" "}
             <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
-          </Link>
+          </a>
           <p className="mt-4 flex items-center justify-center gap-2 text-center text-[0.68rem] text-white/45">
-            <ShieldCheck className="size-3.5 text-[#91c4ff]" aria-hidden="true" /> 256-bit bank-grade encryption · Instant 80G tax receipt
+            <ShieldCheck className="size-3.5 text-[#91c4ff]" aria-hidden="true" /> Payment acknowledgement only. No 80G tax benefit.
           </p>
         </div>
       </div>
