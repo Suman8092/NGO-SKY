@@ -614,3 +614,82 @@ undefined
   if(document.readyState==='complete')schedule();
   else window.addEventListener('load',schedule,{once:true});
 })();
+
+;(()=>{
+  if(document.getElementById('smf-ledger'))return;
+  const style=document.createElement('style');
+  style.id='smf-ledger';
+  style.textContent='.smf-records{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 20px}.smf-records a{padding:10px 14px;border:1px solid #bfd5ce;border-radius:10px;color:#104e45;background:#eff8f5;font-weight:600;font-size:14px;line-height:1.4}.smf-records a:hover,.smf-records a:focus-visible{color:white;background:#075e58}';
+  document.head.append(style);
+  function links(h,items){
+    if(!h||h.nextElementSibling?.classList.contains('smf-records'))return;
+    const nav=document.createElement('nav');
+    nav.className='smf-records';nav.setAttribute('aria-label','Giving records');
+    for(const [name,url] of items){
+      const a=document.createElement('a');a.textContent=name;a.href=url;nav.append(a);
+    }
+    h.after(nav);
+  }
+  const seen=new WeakSet();
+  async function totals(s){
+    if(seen.has(s))return;
+    const cards=[...s.children].slice(0,2);
+    if(cards.length!==2||!cards.every(c=>c.querySelector('span')&&c.querySelectorAll(':scope>p').length===2))return;
+    seen.add(s);
+    try{
+      const ids=new Set();
+      let paid=0,sum=0,external=0,count;
+      for(let page=1;page<=100;page++){
+        const res=await fetch('/api/ngo/giving?page='+page,{credentials:'same-origin',cache:'no-store'});
+        if(!res.ok)return;
+        const {data}=await res.json();
+        if(!s.isConnected||location.pathname!=='/dashboard'||!Number.isSafeInteger(data?.total)||!Array.isArray(data.rows))return;
+        count??=data.total;
+        if(count!==data.total)return;
+        for(const r of data.rows){
+          const key=r.source+':'+r.id;
+          if(!r.id||ids.has(key))return;
+          ids.add(key);
+          if(r.status!=='paid'||r.currency!=='INR')continue;
+          if(!Number.isSafeInteger(r.amountMinor)||r.amountMinor<=0)return;
+          paid++;sum+=r.amountMinor;
+          if(r.source==='offline')external+=r.amountMinor;
+        }
+        if(ids.size===count)break;
+        if(!data.rows.length)return;
+      }
+      if(ids.size!==count)return;
+      function card(c,label,n,help){
+        const [value,caption]=c.querySelectorAll(':scope>p');
+        c.querySelector('span').textContent=label;
+        value.textContent=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2}).format(n/100);
+        caption.textContent=help;
+      }
+      card(cards[0],'Total contributions',sum,paid+' confirmed INR '+(paid===1?'donation':'donations'));
+      card(cards[1],'Cash, bank & UPI',external,'Included in total contributions');
+    }catch{ /* Preserve the server summary on failure. */ }
+  }
+  function update(){
+    const m=document.querySelector('main'),p=location.pathname;
+    if(!m)return;
+    if(['/admin','/admin/donations','/admin/reports'].includes(p)){
+      links(m.querySelector('h1'),[['Online payments','/admin/manage/online-donations'],['Cash, bank & UPI','/admin/manage/offline-donations'],['Receipt register','/admin/manage/documents'],['Financial reports','/admin/reports']].filter(x=>x[1]!==p));return;
+    }
+    if(p!=='/dashboard')return;
+    const h=[...m.querySelectorAll('h2')].find(el=>/^(Verified Donation History|Website payment attempts)$/i.test(el.textContent.trim()));
+    if(h){
+      if(h.textContent!=='Website payment attempts')h.textContent='Website payment attempts';
+      links(h,[['All donations & receipts →','/dashboard/membership']]);
+      for(const row of h.closest('section')?.querySelectorAll('tbody tr')||[]){
+        const c=row.cells;
+        if(c.length===6&&/failed|cancelled/i.test(c[4].textContent)&&c[5].textContent.trim()==='Receipt pending')c[5].textContent='No receipt';
+      }
+    }
+    const section=[...m.querySelectorAll('section')].find(e=>e.querySelector('span')?.textContent.trim().toLowerCase()==='inr contributions');
+    if(section)totals(section);
+  }
+  let job=0;
+  function queue(){if(!job)job=requestAnimationFrame(()=>{job=0;update()})}
+  new MutationObserver(list=>{if(list.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))queue()}).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('pageshow',queue);window.addEventListener('popstate',queue);queue();
+})();
