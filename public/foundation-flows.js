@@ -440,17 +440,17 @@ body main :is(input,button,a){scroll-margin-top:140px}
 `;
   document.head.append(style);
   const locations = [
-    ['Delhi',28.61,77.21,180,120], ['Lucknow',26.85,80.95,365,84],
-    ['Patna',25.59,85.14,508,137], ['Jaipur',26.91,75.79,132,188],
-    ['Mumbai',19.08,72.88,126,264], ['Kolkata',22.57,88.36,529,210],
-    ['Hyderabad',17.39,78.49,516,292], ['Bengaluru',12.97,77.59,171,354],
-    ['Chennai',13.08,80.27,466,369]
+    ['Delhi',28.61,77.21], ['Lucknow',26.85,80.95],
+    ['Patna',25.59,85.14], ['Jaipur',26.91,75.79],
+    ['Mumbai',19.08,72.88], ['Kolkata',22.57,88.36],
+    ['Hyderabad',17.39,78.49], ['Bengaluru',12.97,77.59],
+    ['Chennai',13.08,80.27]
   ];
   function earth(canvas) {
-    // Software 3D sphere for browsers that lose their WebGL context.
+    // Orthographic Earth with unrestricted longitude, including on devices without WebGL.
     const root=canvas.closest('.sky-earth'), image=new Image();
     const svg=root.querySelector('svg');
-    const dots=svg.querySelectorAll('circle'), lines=svg.querySelectorAll('path');
+    const pins=svg.querySelectorAll('g');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     image.onload=()=>{
       if(!root.isConnected)return;
@@ -472,7 +472,8 @@ body main :is(input,button,a){scroll-margin-top:140px}
         edge[i]=Math.pow(1-z,3);
         frame.data[4*i+3]=255;
       }
-      let angle=0,base=0,start=0,last=0,drag=null,visible=false,raf=0;
+      let angle=0,last=0,drag=null,visible=false,raf=0,paused=reduced.matches,hold=0;
+      const controls=root.querySelectorAll('button');
       function draw(){
         const off=Math.round((76+angle)*2048/360),data=frame.data;
         for(let i=0;i<lut.length;i++){
@@ -481,71 +482,60 @@ body main :is(input,button,a){scroll-margin-top:140px}
           data[j]=tex[k]*l+80*e;data[j+1]=tex[k+1]*l+145*e;data[j+2]=tex[k+2]*l+215*e;
         }
         ctx.putImageData(frame,0,0);
-        locations.forEach(([,lat,lon,lx,ly],i)=>{
-          const p=lat*rad,a=(lon-76-angle)*rad;
-          const x=320+230*Math.cos(p)*Math.sin(a), y=260-230*(Math.sin(p)*ct-Math.cos(p)*st*Math.cos(a));
-          dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',y);
-          lines[i].setAttribute('d','M'+x+' '+y+' L'+lx+' '+ly);
+        const center=(76+angle)*rad;
+        const spots=locations.map(([,lat,lon])=>{
+          const p=lat*rad,a=lon*rad-center,c=Math.cos(p),d=c*Math.cos(a);
+          return [320+230*c*Math.sin(a),260-230*(Math.sin(p)*ct-d*st),Math.sin(p)*st+d*ct];
+        });
+        const offsets=[[-36,-13],[41,-24],[38,-10],[-45,7],[-46,3],[42,8],[55,4],[-52,11],[40,26]];
+        spots.forEach(([x,y,z],i)=>{
+          const pin=pins[i],label=pin.querySelector('text');
+          const [dx,dy]=offsets[i];
+          pin.style.display=z>0?'':'none';
+          if(z<=0)return;
+          pin.setAttribute('transform','translate('+x+' '+y+')');
+          const edgeDistance=Math.hypot(Math.abs(x+dx-320)+locations[i][0].length*4.5,Math.abs(y+dy-260)+10);
+          label.style.opacity=Math.max(0,Math.min(1,(229-edgeDistance)/16));
+          label.setAttribute('x',dx);label.setAttribute('y',dy+5);
         });
       }
       function step(t){
         raf=0;
         if(!root.isConnected){observer.disconnect();return}
-        if(root.hidden || !visible || reduced.matches || drag)return;
-        if(t-last>=48){
-          angle=base*Math.exp(-(t-start)/3600)+12*Math.sin((t-start)/4900);
-          draw();last=t;
+        if(!visible||paused||drag)return;
+        if(t-last>=40){
+          if(t>=hold){angle=(angle+Math.min(80,t-last)*.011)%360;draw()}
+          last=t;
         }
         raf=requestAnimationFrame(step);
       }
-      function play(){if(!raf)raf=requestAnimationFrame(step)}
-      const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)play()});
+      function play(){if(!raf&&visible&&!paused&&!drag)raf=requestAnimationFrame(step)}
+      const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;play()});
       observer.observe(root);
-      root.style.cssText='pointer-events:auto;touch-action:pan-y;cursor:grab;user-select:none';
-      root.onpointerdown=e=>{drag={x:e.clientX,a:angle};root.setPointerCapture(e.pointerId);root.style.cursor='grabbing'};
-      root.onpointermove=e=>{if(drag){angle=Math.min(49,Math.max(-49,drag.a-(e.clientX-drag.x)*125/root.clientWidth));draw()}};
-      root.onlostpointercapture=()=>{drag=null;root.style.cursor='grab';base=angle;start=performance.now();play()};
-      root.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle=Math.max(-49,Math.min(49,angle+(e.key==='ArrowLeft'?5:-5)));base=angle;start=performance.now();draw()}};
-      root.tabIndex=0;start=performance.now();draw();play();
+      const sphere=root.querySelector('.sphere');
+      sphere.style.cssText='pointer-events:auto;touch-action:pan-y;cursor:grab;user-select:none';
+      sphere.onpointerdown=e=>{drag={x:e.clientX,a:angle};sphere.setPointerCapture(e.pointerId);sphere.style.cursor='grabbing'};
+      sphere.onpointermove=e=>{if(drag){angle=(drag.a-(e.clientX-drag.x)*360/sphere.clientWidth)%360;draw()}};
+      sphere.onlostpointercapture=()=>{drag=null;sphere.style.cursor='grab';hold=performance.now()+900;play()};
+      sphere.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle=(angle+(e.key==='ArrowLeft'?10:-10))%360;hold=performance.now()+1100;draw()}};
+      const update=()=>{controls[0].textContent=paused?'Rotate':'Pause';play()};
+      controls[0].onclick=()=>{paused=!paused;update()};
+      controls[1].onclick=()=>{angle=0;hold=performance.now()+6000;draw()};
+      draw();update();
     };
     image.src='/textures/earth-day.jpg';
   }
-  function mapFallback(section) {
-    const host = section?.querySelector('.page-shell>div:last-child');
-    if (!host || host.querySelector('.sky-earth')) return;
-    const fallback = document.createElement('div');
-    fallback.className='sky-earth';
-    fallback.setAttribute('role','img');
-    fallback.setAttribute('aria-label','India on the globe. '+locations.map(city=>city[0]).join(', '));
-    let pins='';
-    for(const [name,lat,lon,lx,ly] of locations) {
-      const rad=Math.PI/180, phi=lat*rad, lambda=(lon-76)*rad;
-      const x=320+230*Math.cos(phi)*Math.sin(lambda);
-      const y=260-230*(Math.sin(phi)*Math.cos(17*rad)-Math.cos(phi)*Math.sin(17*rad)*Math.cos(lambda));
-      const width=name.length*10+34;
-      pins+='<path stroke="#ffd080" stroke-width="1.5" fill="none" d="M'+x+' '+y+' L'+lx+' '+ly+'"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffcb70" stroke="#0a2034" stroke-width="1.5"/><g transform="translate('+lx+' '+ly+')"><rect x="'+(-width/2)+'" y="-18" rx="18" width="'+width+'" height="36" fill="#071a2f" stroke="#b6c9d6"/><text fill="white" font-size="19" font-weight="600" text-anchor="middle" y="6">'+name+'</text></g>';
-    }
-    fallback.innerHTML='<div class="sphere"><div class="land"><canvas width="600" height="600"></canvas></div><svg viewBox="0 0 640 520" aria-hidden="true">'+pins+'</svg></div>';
-    host.append(fallback);
-    let started=false,active=false,lost=false;
-    const original=()=>host.querySelector('canvas[data-engine]');
-    function check(){
-      const current=original();
-      if(!fallback.isConnected){observer.disconnect();return}
-      if(!current || current.width<=300 || current.height<=150 || lost)active=false;
-      else if(host.querySelector('[title][style*="visibility: visible"]'))active=true;
-      fallback.hidden=active;
-      if(!active && !started){started=true;earth(fallback.querySelector('canvas'))}
-    }
-    host.addEventListener('webglcontextlost',()=>{lost=true;check()},true);
-    host.addEventListener('webglcontextrestored',()=>{lost=false;check()},true);
-    const observer=new MutationObserver(check);
-    observer.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['width','height']});
-    const timer=setInterval(()=>{
-      if(!fallback.isConnected){clearInterval(timer);observer.disconnect();return}
-      if(!active)check();
-    },900);
-    check();
+  function mapFallback(section){
+    const host=section?.querySelector('.page-shell>div:last-child');
+    if(!host||host.querySelector('.sky-earth'))return;
+    const root=document.createElement('div');
+    root.className='sky-earth';
+    root.style.background='#071b2e radial-gradient(ellipse,#17456855,transparent 68%)';
+    const pins=locations.map(([name])=>'<g><circle r="4" fill="#ffbf55" stroke="#071d34" stroke-width="1.5"/><text text-anchor="middle" font-size="16" font-weight="600" fill="white" stroke="#061c31" stroke-width="4" stroke-linejoin="round" paint-order="stroke">'+name+'</text></g>').join('');
+    root.innerHTML='<div class="sphere" tabindex="0" role="group" aria-label="Drag or use arrow keys to rotate the Earth. '+locations.map(l=>l[0]).join(', ')+'"><div class="land"><canvas></canvas></div><svg viewBox="0 0 640 520" aria-hidden="true">'+pins+'</svg></div><div style="position:absolute;bottom:0;right:0;display:flex;gap:8px;pointer-events:auto"><button type="button">Pause</button><button type="button">Show India</button></div>';
+    for(const b of root.querySelectorAll('button'))b.style.cssText='padding:6px 12px;background:#092239;color:white;border:1px solid #ffffff55;border-radius:24px;font-size:13px';
+    host.append(root);
+    earth(root.querySelector('canvas'));
   }
   function inlineGift(section) {
     if(!section || section.querySelector('.sky-giving')) return;
