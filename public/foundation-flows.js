@@ -447,40 +447,66 @@ body main :is(input,button,a){scroll-margin-top:140px}
     ['Chennai',13.08,80.27,466,369]
   ];
   function earth(canvas) {
-    const image = new Image();
-    image.onload = () => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx || !canvas.isConnected) return;
-      const map = document.createElement('canvas');
-      map.width = 1536;
-      map.height = 768;
-      const source = map.getContext('2d');
-      if (!source) return;
-      source.drawImage(image,0,0,1536,768);
-      const texture = source.getImageData(0,0,1536,768).data;
-      const size = canvas.width;
-      const pixels = ctx.createImageData(size,size);
-      const tilt = 17*Math.PI/180;
-      const sin = Math.sin(tilt), cos = Math.cos(tilt);
-      for (let y=0;y<size;y++) {
-        const north = 1-2*(y+.5)/size;
-        for (let x=0;x<size;x++) {
-          const east = 2*(x+.5)/size-1;
-          const depth = 1-east*east-north*north;
-          if (depth<0) continue;
-          const z = Math.sqrt(depth);
-          const lat = Math.asin(north*cos+z*sin);
-          const lon = Math.atan2(east,z*cos-north*sin);
-          const u = Math.floor((.5+76/360+lon/(2*Math.PI)+1)*1536)%1536;
-          const v = Math.min(767,Math.floor((.5-lat/Math.PI)*768));
-          const from = (v*1536+u)*4, to = (y*size+x)*4;
-          const light = .32+.75*z+.22*north-.18*east;
-          const rim = Math.pow(1-z,3);
-          for(let c=0;c<3;c++) pixels.data[to+c]=texture[from+c]*light+rim*(80+c*65);
-          pixels.data[to+3]=255;
-        }
+    // Software 3D sphere for browsers that lose their WebGL context.
+    const root=canvas.closest('.sky-earth'), image=new Image();
+    const svg=root.querySelector('svg');
+    const dots=svg.querySelectorAll('circle'), lines=svg.querySelectorAll('path');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    image.onload=()=>{
+      if(!root.isConnected)return;
+      const ctx=canvas.getContext('2d'), map=document.createElement('canvas');
+      map.width=2048;map.height=1024;
+      const src=map.getContext('2d');
+      if(!ctx || !src)return;
+      src.drawImage(image,0,0,2048,1024);
+      const tex=src.getImageData(0,0,2048,1024).data;
+      const n=canvas.width=canvas.height=480, frame=ctx.createImageData(n,n);
+      const rad=Math.PI/180, st=Math.sin(17*rad), ct=Math.cos(17*rad);
+      const lut=new Int32Array(n*n), light=new Float32Array(n*n), edge=new Float32Array(n*n);
+      for(let i=0;i<n*n;i++){
+        const x=2*(i%n+.5)/n-1,y=1-2*(Math.floor(i/n)+.5)/n,z2=1-x*x-y*y;
+        if(z2<=0)continue;
+        const z=Math.sqrt(z2),u=Math.atan2(x,z*ct-y*st),v=Math.asin(y*ct+z*st);
+        lut[i]=(Math.floor((.5-v/Math.PI)*1024)<<11)+Math.floor((.5+u/(2*Math.PI))*2048)%2048;
+        light[i]=.22+.84*z+.31*y-.31*x;
+        edge[i]=Math.pow(1-z,3);
+        frame.data[4*i+3]=255;
       }
-      ctx.putImageData(pixels,0,0);
+      let angle=0,base=0,start=0,last=0,drag=null,visible=false,raf=0;
+      function draw(){
+        const off=Math.round((76+angle)*2048/360),data=frame.data;
+        for(let i=0;i<lut.length;i++){
+          const val=lut[i];if(!val)continue;
+          const k=((val&~2047)+((val+off)&2047))*4, j=i*4, l=light[i], e=edge[i];
+          data[j]=tex[k]*l+80*e;data[j+1]=tex[k+1]*l+145*e;data[j+2]=tex[k+2]*l+215*e;
+        }
+        ctx.putImageData(frame,0,0);
+        locations.forEach(([,lat,lon,lx,ly],i)=>{
+          const p=lat*rad,a=(lon-76-angle)*rad;
+          const x=320+230*Math.cos(p)*Math.sin(a), y=260-230*(Math.sin(p)*ct-Math.cos(p)*st*Math.cos(a));
+          dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',y);
+          lines[i].setAttribute('d','M'+x+' '+y+' L'+lx+' '+ly);
+        });
+      }
+      function step(t){
+        raf=0;
+        if(!root.isConnected){observer.disconnect();return}
+        if(root.hidden || !visible || reduced.matches || drag)return;
+        if(t-last>=48){
+          angle=base*Math.exp(-(t-start)/3600)+12*Math.sin((t-start)/4900);
+          draw();last=t;
+        }
+        raf=requestAnimationFrame(step);
+      }
+      function play(){if(!raf)raf=requestAnimationFrame(step)}
+      const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)play()});
+      observer.observe(root);
+      root.style.cssText='pointer-events:auto;touch-action:pan-y;cursor:grab;user-select:none';
+      root.onpointerdown=e=>{drag={x:e.clientX,a:angle};root.setPointerCapture(e.pointerId);root.style.cursor='grabbing'};
+      root.onpointermove=e=>{if(drag){angle=Math.min(49,Math.max(-49,drag.a-(e.clientX-drag.x)*125/root.clientWidth));draw()}};
+      root.onlostpointercapture=()=>{drag=null;root.style.cursor='grab';base=angle;start=performance.now();play()};
+      root.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle=Math.max(-49,Math.min(49,angle+(e.key==='ArrowLeft'?5:-5)));base=angle;start=performance.now();draw()}};
+      root.tabIndex=0;start=performance.now();draw();play();
     };
     image.src='/textures/earth-day.jpg';
   }
@@ -501,21 +527,25 @@ body main :is(input,button,a){scroll-margin-top:140px}
     }
     fallback.innerHTML='<div class="sphere"><div class="land"><canvas width="600" height="600"></canvas></div><svg viewBox="0 0 640 520" aria-hidden="true">'+pins+'</svg></div>';
     host.append(fallback);
-    earth(fallback.querySelector('canvas'));
-    const original = host.querySelector('canvas[data-engine]');
-    if (!original) return;
-    let failed = false;
-    function check() {
-      const ready = original.width>300 && original.height>150 && [...host.querySelectorAll('[title]')].some(label=>label.style.visibility==='visible');
-      fallback.hidden = ready && !failed;
+    let started=false,active=false,lost=false;
+    const original=()=>host.querySelector('canvas[data-engine]');
+    function check(){
+      const current=original();
+      if(!fallback.isConnected){observer.disconnect();return}
+      if(!current || current.width<=300 || current.height<=150 || lost)active=false;
+      else if(host.querySelector('[title][style*="visibility: visible"]'))active=true;
+      fallback.hidden=active;
+      if(!active && !started){started=true;earth(fallback.querySelector('canvas'))}
     }
-    original.addEventListener('webglcontextlost',()=>{failed=true;check()});
-    original.addEventListener('webglcontextrestored',()=>{failed=false;check()});
+    host.addEventListener('webglcontextlost',()=>{lost=true;check()},true);
+    host.addEventListener('webglcontextrestored',()=>{lost=false;check()},true);
+    const observer=new MutationObserver(check);
+    observer.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['width','height']});
+    const timer=setInterval(()=>{
+      if(!fallback.isConnected){clearInterval(timer);observer.disconnect();return}
+      if(!active)check();
+    },900);
     check();
-    const timer = setInterval(()=>{
-      if(!fallback.isConnected){clearInterval(timer);return;}
-      check();
-    },1500);
   }
   function inlineGift(section) {
     if(!section || section.querySelector('.sky-giving')) return;
