@@ -216,6 +216,7 @@ html[data-sky-embed] main fieldset:nth-child(2) legend{font-size:13px}
   }
   function openSheet(destination) {
     if (document.querySelector('.sky-sheet[open]')) return;
+    document.querySelectorAll('dialog.sky-sheet:not([open])').forEach(node=>node.remove());
     const key = destination.searchParams.get('cause');
     const dialog = create('dialog','sky-sheet');
     dialog.setAttribute('aria-labelledby','sky-donation-title');
@@ -228,7 +229,9 @@ html[data-sky-embed] main fieldset:nth-child(2) legend{font-size:13px}
     const close = create('button','sky-close','×');
     close.type = 'button';
     close.setAttribute('aria-label','Close donation form');
-    close.onclick = () => dialog.close();
+    const dismiss = () => { if(dialog.open) dialog.close(); dialog.remove(); };
+    close.onclick = dismiss;
+    dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss()});
     head.append(title,close);
     const frame = create('iframe','');
     frame.title = 'Donate to ' + name;
