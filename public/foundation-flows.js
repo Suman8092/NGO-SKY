@@ -534,7 +534,7 @@ body main :is(input,button,a){scroll-margin-top:140px}
     const pins=locations.map(([name])=>'<g><circle r="4" fill="#ffbf55" stroke="#071d34" stroke-width="1.5"/><text text-anchor="middle" font-size="16" font-weight="600" fill="white" stroke="#061c31" stroke-width="4" stroke-linejoin="round" paint-order="stroke">'+name+'</text></g>').join('');
     root.innerHTML='<div class="sphere" tabindex="0" role="group" aria-label="Drag or use arrow keys to rotate the Earth. '+locations.map(l=>l[0]).join(', ')+'"><div class="land"><canvas></canvas></div><svg viewBox="0 0 640 520" aria-hidden="true">'+pins+'</svg></div><div style="position:absolute;bottom:0;right:0;display:flex;gap:8px;pointer-events:auto"><button type="button">Pause</button><button type="button">Show India</button></div>';
     for(const b of root.querySelectorAll('button'))b.style.cssText='padding:6px 12px;background:#092239;color:white;border:1px solid #ffffff55;border-radius:24px;font-size:13px';
-    host.append(root);
+undefined
     earth(root.querySelector('canvas'));
   }
   function inlineGift(section) {
