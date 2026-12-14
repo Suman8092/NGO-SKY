@@ -671,7 +671,8 @@ undefined
   }
   function update(){
     const m=document.querySelector('main'),p=location.pathname;
-    if(!m)return;
+    if(!m || !/^\/(admin|dashboard)(\/|$)/.test(p))return;
+    if(document.readyState!=='complete'||/Loading account|Loading your verified account/i.test(document.body.innerText))return;
     if(['/admin','/admin/donations','/admin/reports'].includes(p)){
       links(m.querySelector('h1'),[['Online payments','/admin/manage/online-donations'],['Cash, bank & UPI','/admin/manage/offline-donations'],['Receipt register','/admin/manage/documents'],['Financial reports','/admin/reports']].filter(x=>x[1]!==p));return;
     }
@@ -690,6 +691,9 @@ undefined
   }
   let job=0;
   function queue(){if(!job)job=requestAnimationFrame(()=>{job=0;update()})}
-  new MutationObserver(list=>{if(list.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))queue()}).observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('pageshow',queue);window.addEventListener('popstate',queue);queue();
+  new MutationObserver(list=>{if(list.some(r=>r.type==='characterData'||r.addedNodes.length))queue()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('pageshow',queue);
+  window.addEventListener('popstate',queue);
+  window.addEventListener('load',()=>{queue();setTimeout(queue,750)},{once:true});
+  if(document.readyState==='complete')queue();
 })();
